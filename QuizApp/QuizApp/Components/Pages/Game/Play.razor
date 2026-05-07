@@ -1,5 +1,23 @@
-﻿<h3>Play</h3>
+﻿@page "/game/play/{gameCode:int}"
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
+@using QuizApp.Services
+@layout HeaderlessLayout
+@inject ProtectedLocalStorage ProtectedLocalStorage
+@inject GameJoinInfoSaver GameJoinInfoSaver
+
+<h1 class="title">You are in</h1>
+<p>You can see your name on the big screen.</p>
 
 @code {
+    [Parameter]
+    public int GameCode { get; set; }
 
+    protected override async Task OnParametersSetAsync()
+    {
+        GameJoinInfo? gameJoinInfo = await GameJoinInfoSaver.GetAsync(ProtectedLocalStorage);
+        if (gameJoinInfo is null)
+        {
+            //masivve problem
+        }
+    }
 }

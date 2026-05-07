@@ -4,6 +4,7 @@
 @inject GameService GameService
 @inject NavigationManager NavigationManager
 @inject ProtectedLocalStorage ProtectedLocalStorage
+@inject GameJoinInfoSaver GameJoinInfoSaver
 @rendermode InteractiveServer
 
 <h1 class="title">Join a game</h1>
@@ -34,6 +35,11 @@
             message = "Your name has to be between 3 and 30 characters.";
             return;
         }
+        if (input.Contains(GameJoinInfoSaver.Separator))
+        {
+            message = $"Your name can not include '{GameJoinInfoSaver.Separator}'.";
+            return;
+        }
 
         Game? game = GameService.GetGame(GameCode);
         if (game is null)
@@ -49,9 +55,12 @@
             return;
         }
 
-        await ProtectedLocalStorage.SetAsync("game", GameCode);
-        await ProtectedLocalStorage.SetAsync("name", input);
-        await ProtectedLocalStorage.SetAsync("token", token);
+        bool success = await GameJoinInfoSaver.SaveAsync(ProtectedLocalStorage, new GameJoinInfo(GameCode, input, token))
+        if (!success)
+        {
+            message = "Joining failed.";
+            return;
+        }
 
         NavigationManager.NavigateTo($"/game/play/{GameCode}");
     }

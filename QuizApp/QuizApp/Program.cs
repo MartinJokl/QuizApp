@@ -49,6 +49,7 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
 
 builder.Services.AddSingleton<GameService>();
+builder.Services.AddSingleton<GameJoinInfoSaver>();
 
 var app = builder.Build();
 
