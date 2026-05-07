@@ -1,0 +1,58 @@
+﻿@page "/game/join/{GameCode:int}"
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
+@using QuizApp.Services
+@inject GameService GameService
+@inject NavigationManager NavigationManager
+@inject ProtectedLocalStorage ProtectedLocalStorage
+@rendermode InteractiveServer
+
+<h1 class="title">Join a game</h1>
+
+<div class="form-container mx-auto">
+    <div class="form-element">
+        <label for="joinCode" class="form-label">Enter your name:</label>
+        <input @bind="input" id="joinCode" class="form-input text-3xl remove-arrow" placeholder="John" type="text" />
+    </div>
+    <span class="form-validation">@message</span>
+    <div class="grid grid-cols-2 gap-2 mt-2">
+        <a href="/" class="button-secondary">Cancel</a>
+        <button @onclick="JoinGameAsync" class="button-primary">Join</button>
+    </div>
+</div>
+
+@code {
+    private string input = "";
+    private string message = "";
+
+    [Parameter]
+    public int GameCode { get; set; }
+
+    private async void JoinGameAsync()
+    {
+        if (input.Length is < 3 or > 30)
+        {
+            message = "Your name has to be between 3 and 30 characters.";
+            return;
+        }
+
+        Game? game = GameService.GetGame(GameCode);
+        if (game is null)
+        {
+            message = "Game does not exist.";
+            return;
+        }
+
+        string? token = game.Join(input);
+        if (token is null)
+        {
+            message = "Name is already taken.";
+            return;
+        }
+
+        await ProtectedLocalStorage.SetAsync("game", GameCode);
+        await ProtectedLocalStorage.SetAsync("name", input);
+        await ProtectedLocalStorage.SetAsync("token", token);
+
+        NavigationManager.NavigateTo($"/game/play/{GameCode}");
+    }
+}

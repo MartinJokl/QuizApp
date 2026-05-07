@@ -1,0 +1,25 @@
+﻿@page "/game/create"
+@using Microsoft.AspNetCore.Authorization
+@using QuizApp.Services
+@inject GameService GameService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager NavigationManager
+@attribute [Authorize]
+
+<h1 class="title">Create a game</h1>
+<p class="text-center text-text-muted">Some options i guess</p>
+
+<form method="post" @onsubmit="CreateGameAsync" @formname="create-game">
+    <AntiforgeryToken />
+    <button type="submit">Create</button>
+</form>
+
+@code {
+    // set id vemu z url
+
+    private async Task CreateGameAsync()
+    {
+        int gameId = await GameService.CreateGameAsync(AuthenticationStateProvider);
+        NavigationManager.NavigateTo($"/game/host/{gameId}");
+    }
+}

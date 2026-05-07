@@ -1,0 +1,53 @@
+﻿@implements IDisposable
+
+@inject NavigationManager NavigationManager
+
+<header class="bg-bg p-4 flex justify-between h-25 items-center">
+    <div class="flex gap-8">
+        <NavLink class="text-2xl" ActiveClass="underline" href="/" Match="NavLinkMatch.All">Quiz app</NavLink>
+        <NavLink class="text-2xl" ActiveClass="underline" href="/game/join">Join</NavLink>
+        <NavLink class="text-2xl" ActiveClass="underline" href="/browse">Browse</NavLink>
+        <NavLink class="text-2xl" ActiveClass="underline" href="/game/create">Create</NavLink>
+    </div>
+    <div class="flex gap-8">
+        <AuthorizeView>
+            <NotAuthorized>
+                <NavLink class="text-2xl" ActiveClass="underline" href="/Account/Login">Login</NavLink>
+                <NavLink class="text-2xl" ActiveClass="underline" href="/Account/Register">Register</NavLink>
+            </NotAuthorized>
+            <Authorized>
+                <NavLink class="text-2xl" ActiveClass="underline" href="/Account/Login">
+                    @context.User.Identity?.Name
+                </NavLink>
+                <form action="Account/Logout" method="post">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="ReturnUrl" value="@currentUrl" />
+                    <button type="submit" class="nav-link">
+                        <span class="bi bi-arrow-bar-left-nav-menu" aria-hidden="true"></span> Logout
+                    </button>
+                </form>
+            </Authorized>
+        </AuthorizeView>
+    </div>
+</header>
+
+@code {
+    private string? currentUrl;
+
+    protected override void OnInitialized()
+    {
+        currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
+        NavigationManager.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        currentUrl = NavigationManager.ToBaseRelativePath(e.Location);
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        NavigationManager.LocationChanged -= OnLocationChanged;
+    }
+}

@@ -1,0 +1,6 @@
+{
+    "dotnet.defaultSolution": "QuizApp.sln",
+    "files.associations": {
+        "*.css": "tailwindcss"
+    },
+}
