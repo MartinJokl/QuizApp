@@ -1,0 +1,74 @@
+﻿@implements IDisposable
+
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
+<header class="bg-bg px-8 h-20 content-center relative">
+    <div class="md:hidden">
+        <button @onclick="ToggleNavbar" class="button-secondary">
+            <div class="transition @(showPhoneNavbar ? "rotate-90" : "-rotate-90")">
+                III
+            </div>
+        </button>
+        <NavLink class="text-2xl ml-8" ActiveClass="underline" href="/" Match="NavLinkMatch.All">Quiz app</NavLink>
+    </div>
+    <nav
+        class="gap-8 items-center flex flex-col absolute top-20 p-4 bg-bg-light left-0 border border-border transition-transform rounded-br-md @(showPhoneNavbar ? "" : "-translate-x-40") md:flex md:bg-transparent md:flex-row md:static md:translate-0 md:border-none">
+
+        <NavLink @onclick="ToggleNavbar" class="text-2xl" ActiveClass="underline" href="/" Match="NavLinkMatch.All">
+            Quizapp
+        </NavLink>
+        <NavLink @onclick="ToggleNavbar" class="text-2xl" ActiveClass="underline" href="/game/join">Join</NavLink>
+        <NavLink @onclick="ToggleNavbar" class="text-2xl" ActiveClass="underline" href="/browse">Browse</NavLink>
+        <NavLink @onclick="ToggleNavbar" class="text-2xl mr-auto" ActiveClass="underline" href="/game/create">Create
+        </NavLink>
+        <AuthorizeView>
+            <NotAuthorized>
+                <NavLink @onclick="ToggleNavbar" class="text-2xl" ActiveClass="underline" href="/Account/Login">Login
+                </NavLink>
+                <NavLink @onclick="ToggleNavbar" class="text-2xl" ActiveClass="underline" href="/Account/Register">
+                    Register</NavLink>
+                </NotAuthorized>
+                <Authorized>
+                    <NavLink @onclick="ToggleNavbar" class="text-2xl" ActiveClass="underline" href="/Account/Login">
+                        @context.User.Identity?.Name
+                    </NavLink>
+                    <form action="Account/Logout" method="post">
+                        <AntiforgeryToken />
+                        <input type="hidden" name="ReturnUrl" value="@currentUrl" />
+                        <button type="submit" class="nav-link">
+                            <span class="bi bi-arrow-bar-left-nav-menu" aria-hidden="true"></span> Logout
+                        </button>
+                    </form>
+                </Authorized>
+            </AuthorizeView>
+        </nav>
+    </header>
+
+@code {
+    private string? currentUrl;
+
+    private bool showPhoneNavbar = false;
+
+    private void ToggleNavbar()
+    {
+        showPhoneNavbar = !showPhoneNavbar;
+    }
+
+    protected override void OnInitialized()
+    {
+        currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
+        NavigationManager.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        currentUrl = NavigationManager.ToBaseRelativePath(e.Location);
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        NavigationManager.LocationChanged -= OnLocationChanged;
+    }
+}
