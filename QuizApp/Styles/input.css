@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ---spustit tailwind pri developovani---
-npx @tailwindcss/cli -i ./Styles/input.css -o ./wwwroot/tailwind.css --watch
+npx @tailwindcss/cli -i ./Styles/input.css -o ./QuizApp/wwwroot/tailwind.css --watch
 */
 
 :root {
