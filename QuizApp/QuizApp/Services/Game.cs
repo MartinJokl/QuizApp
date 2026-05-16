@@ -28,6 +28,11 @@ public class Game(string hostId)
 
         return token;
     }
+
+    public bool VerifyToken(string token)
+    {
+        return players.ContainsKey(token);
+    }
 }
 
 public class Player(string name)

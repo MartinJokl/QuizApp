@@ -8,25 +8,56 @@
 @rendermode InteractiveServer
 
 <h1 class="title">Join a game</h1>
-
-<div class="form-container mx-auto">
-    <div class="form-element">
-        <label for="joinCode" class="form-label">Enter your name:</label>
-        <input @bind="input" id="joinCode" class="form-input text-3xl remove-arrow" placeholder="John" type="text" />
+@if (suggestedInfo is not null)
+{
+    <div class="form-container mx-auto">
+        <h2 class="">Do you want to continue the game as '@suggestedInfo.Name'?</h2>
+        <div class="grid grid-cols-2 gap-2 mt-2">
+            <button @onclick="DeleteSuggested" class="button-secondary">No</button>
+            <a href="/game/play/@suggestedInfo.Code" class="button-primary">Yes</a>
+        </div>
     </div>
-    <span class="form-validation">@message</span>
-    <div class="grid grid-cols-2 gap-2 mt-2">
-        <a href="/" class="button-secondary">Cancel</a>
-        <button @onclick="JoinGameAsync" class="button-primary">Join</button>
+}
+else
+{
+    <div class="form-container mx-auto">
+        <div class="form-element">
+            <label for="joinCode" class="form-label">Enter your name:</label>
+            <input @bind="input" id="joinCode" class="form-input text-3xl remove-arrow" placeholder="John" type="text" />
+        </div>
+        <span class="form-validation">@message</span>
+        <div class="grid grid-cols-2 gap-2 mt-2">
+            <a href="/" class="button-secondary">Cancel</a>
+            <button @onclick="JoinGameAsync" class="button-primary">Join</button>
+        </div>
     </div>
-</div>
+}
 
 @code {
     private string input = "";
     private string message = "";
+    private GameJoinInfo? suggestedInfo = null;
 
     [Parameter]
     public int GameCode { get; set; }
+
+    private void DeleteSuggested()
+    {
+        suggestedInfo = null;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        GameJoinInfo? gameJoinInfo = await GameJoinInfoSaver.GetAsync(ProtectedLocalStorage);
+        if (gameJoinInfo is null || gameJoinInfo.Code != GameCode)
+        {
+            return;
+        }
+
+        suggestedInfo = gameJoinInfo;
+        await InvokeAsync(() => StateHasChanged());
+    }
 
     private async void JoinGameAsync()
     {
@@ -55,7 +86,7 @@
             return;
         }
 
-        bool success = await GameJoinInfoSaver.SaveAsync(ProtectedLocalStorage, new GameJoinInfo(GameCode, input, token))
+        bool success = await GameJoinInfoSaver.SaveAsync(ProtectedLocalStorage, new GameJoinInfo(GameCode, input, token));
         if (!success)
         {
             message = "Joining failed.";

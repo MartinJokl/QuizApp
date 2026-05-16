@@ -4,6 +4,7 @@
 @layout HeaderlessLayout
 @inject ProtectedLocalStorage ProtectedLocalStorage
 @inject GameJoinInfoSaver GameJoinInfoSaver
+@inject NavigationManager NavigationManager
 
 <h1 class="title">You are in</h1>
 <p>You can see your name on the big screen.</p>
@@ -12,12 +13,13 @@
     [Parameter]
     public int GameCode { get; set; }
 
-    protected override async Task OnParametersSetAsync()
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (!firstRender) return;
         GameJoinInfo? gameJoinInfo = await GameJoinInfoSaver.GetAsync(ProtectedLocalStorage);
         if (gameJoinInfo is null)
         {
-            //masivve problem
+            NavigationManager.NavigateTo("/game/join");
         }
     }
 }
