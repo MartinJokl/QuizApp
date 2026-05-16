@@ -1,0 +1,39 @@
+@page "/quizs"
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Microsoft.EntityFrameworkCore
+@using QuizApp.Models
+@using QuizApp.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<QuizApp.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="quizs/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.Quiz">
+    <PropertyColumn Property="quiz => quiz.OwnerID" />
+    <PropertyColumn Property="quiz => quiz.Name" />
+    <PropertyColumn Property="quiz => quiz.Questions" />
+
+    <TemplateColumn Context="quiz">
+        <a href="@($"quizs/edit?id={quiz.Id}")">Edit</a> |
+        <a href="@($"quizs/details?id={quiz.Id}")">Details</a> |
+        <a href="@($"quizs/delete?id={quiz.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private ApplicationDbContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}
