@@ -1,0 +1,41 @@
+.title {
+    @apply text-3xl font-bold text-center m-4
+}
+
+.button-primary {
+    @apply px-2 py-1 text-primary border border-primary rounded-md bg-primary-bg text-lg hover:bg-primary-muted transition cursor-pointer text-center
+}
+
+.button-secondary {
+    @apply px-2 py-1 border border-border rounded-md bg-bg text-lg hover:bg-bg-light transition cursor-pointer text-center
+}
+
+.button-danger {
+    @apply px-2 py-1 text-error border border-error rounded-md bg-error-bg text-lg hover:bg-error-muted transition cursor-pointer text-center
+}
+
+.form-container {
+    @apply px-8 py-4 bg-bg rounded-2xl w-100
+}
+
+.form-input {
+    @apply bg-bg-light px-2 py-1 rounded-md
+}
+
+.form-element {
+    @apply flex flex-col mt-3
+}
+
+.form-validation, .validation-message {
+    @apply text-error mt-1
+}
+
+.remove-arrow::-webkit-inner-spin-button,
+.remove-arrow::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+/*
+.remove-arrow {
+    -moz-appearance: textfield;
+}*/
