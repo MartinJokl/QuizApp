@@ -1,4 +1,4 @@
-@page "/quizs/delete"
+@page "/quiz/delete"
 @using Microsoft.EntityFrameworkCore
 @using QuizApp.Models
 @inject IDbContextFactory<QuizApp.Data.ApplicationDbContext> DbFactory
@@ -16,7 +16,8 @@
     {
         <p><em>Loading...</em></p>
     }
-    else {
+    else
+    {
         <dl class="row">
             <dt class="col-sm-2">OwnerID</dt>
             <dd class="col-sm-10">@quiz.OwnerID</dd>
@@ -31,7 +32,7 @@
         </dl>
         <EditForm method="post" Model="quiz" OnValidSubmit="DeleteQuiz" FormName="delete" Enhance>
             <button type="submit" class="btn btn-danger" disabled="@(quiz is null)">Delete</button> |
-            <a href="/quizs">Back to List</a>
+            <a href="/quiz">Back to List</a>
         </EditForm>
     }
 </div>
@@ -58,6 +59,6 @@
         using var context = DbFactory.CreateDbContext();
         context.Quiz.Remove(quiz!);
         await context.SaveChangesAsync();
-        NavigationManager.NavigateTo("/quizs");
+        NavigationManager.NavigateTo("/quiz");
     }
 }

@@ -5,6 +5,8 @@ using QuizApp.Services;
 using QuizApp.Components;
 using QuizApp.Components.Account;
 using QuizApp.Data;
+using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
+using QuizApp.Client.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -57,6 +59,12 @@ builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSe
 builder.Services.AddSingleton<GameService>();
 builder.Services.AddSingleton<GameJoinInfoSaver>();
 
+builder.Services.AddScoped<IQuizApiRequester, ServerQuizApiRequester>();
+builder.Services.AddScoped<QuizDbService>();
+
+builder.Services.AddControllers();
+
+builder.Services.AddAuthorization();//
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -85,5 +93,10 @@ app.MapRazorComponents<App>()
 
 // Add additional endpoints required by the Identity /Account Razor components.
 app.MapAdditionalIdentityEndpoints();
+
+app.MapControllers();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.Run();

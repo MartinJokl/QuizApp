@@ -8,6 +8,7 @@ npx @tailwindcss/cli -i ./Styles/input.css -o ./QuizApp/wwwroot/tailwind.css --w
     --bg-dark: hsl(0, 0%, 5%);
     --bg: hsl(0, 0%, 10%);
     --bg-light: hsl(0, 0%, 15%);
+    --bg-superlight: hsl(0, 0%, 20%);
 
     --text: hsl(0, 0%, 95%);
     --text-muted: hsl(0, 0%, 65%);
@@ -28,9 +29,10 @@ npx @tailwindcss/cli -i ./Styles/input.css -o ./QuizApp/wwwroot/tailwind.css --w
 
 @media (prefers-color-scheme: light) {
     :root {
-        --bg-dark: hsl(0, 0%, 90%);
-        --bg: hsl(0, 0%, 95%);
-        --bg-light: hsl(0, 0%, 100%);
+        --bg-dark: hsl(0, 0%, 85%);
+        --bg: hsl(0, 0%, 90%);
+        --bg-light: hsl(0, 0%, 95%);
+        --bg-superlight: hsl(0, 0%, 100%);
 
         --text: hsl(0, 0%, 5%);
         --text-muted: hsl(0, 0%, 35%);
@@ -54,6 +56,7 @@ npx @tailwindcss/cli -i ./Styles/input.css -o ./QuizApp/wwwroot/tailwind.css --w
     --color-bg-dark: var(--bg-dark);
     --color-bg: var(--bg);
     --color-bg-light: var(--bg-light);
+    --color-bg-superlight: var(--bg-superlight);
 
     --color-text: var(--text);
     --color-text-muted: var(--text-muted);
@@ -82,6 +85,10 @@ npx @tailwindcss/cli -i ./Styles/input.css -o ./QuizApp/wwwroot/tailwind.css --w
 
 .button-secondary {
     @apply px-2 py-1 border border-border rounded-md bg-bg text-lg hover:bg-bg-light transition cursor-pointer text-center
+}
+
+.button-danger {
+    @apply px-2 py-1 text-error border border-error rounded-md bg-error-bg text-lg hover:bg-error-muted transition cursor-pointer text-center
 }
 
 .form-container {

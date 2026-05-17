@@ -1,4 +1,4 @@
-@page "/quizs/details"
+@page "/quiz/details"
 @using Microsoft.EntityFrameworkCore
 @using QuizApp.Models
 @inject IDbContextFactory<QuizApp.Data.ApplicationDbContext> DbFactory
@@ -15,7 +15,8 @@
     {
         <p><em>Loading...</em></p>
     }
-    else {
+    else
+    {
         <dl class="row">
             <dt class="col-sm-2">OwnerID</dt>
             <dd class="col-sm-10">@quiz.OwnerID</dd>
@@ -25,8 +26,8 @@
             <dd class="col-sm-10">@quiz.Questions</dd>
         </dl>
         <div>
-            <a href="@($"/quizs/edit?id={quiz.Id}")">Edit</a> |
-            <a href="@($"/quizs")">Back to List</a>
+            <a href="@($"/quiz/edit?id={quiz.Id}")">Edit</a> |
+            <a href="@($"/quiz")">Back to List</a>
         </div>
     }
 </div>

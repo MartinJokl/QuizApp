@@ -15,7 +15,7 @@ namespace QuizApp.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.7");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.8");
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
@@ -231,17 +231,32 @@ namespace QuizApp.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
-            modelBuilder.Entity("QuizApp.Models.Question", b =>
+            modelBuilder.Entity("QuizApp.Models.Answer", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.PrimitiveCollection<string>("Answers")
-                        .IsRequired()
+                    b.Property<bool>("Correct")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("QuestionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Text")
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("CorrectIndex")
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestionId");
+
+                    b.ToTable("Answer");
+                });
+
+            modelBuilder.Entity("QuizApp.Models.Question", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Prompt")
@@ -384,11 +399,23 @@ namespace QuizApp.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("QuizApp.Models.Answer", b =>
+                {
+                    b.HasOne("QuizApp.Models.Question", null)
+                        .WithMany("Answers")
+                        .HasForeignKey("QuestionId");
+                });
+
             modelBuilder.Entity("QuizApp.Models.Question", b =>
                 {
                     b.HasOne("QuizApp.Models.Quiz", null)
                         .WithMany("Questions")
                         .HasForeignKey("QuizId");
+                });
+
+            modelBuilder.Entity("QuizApp.Models.Question", b =>
+                {
+                    b.Navigation("Answers");
                 });
 
             modelBuilder.Entity("QuizApp.Models.Quiz", b =>

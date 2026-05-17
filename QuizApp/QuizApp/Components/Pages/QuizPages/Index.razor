@@ -1,4 +1,4 @@
-@page "/quizs"
+@page "/quiz"
 @using Microsoft.AspNetCore.Components.QuickGrid
 @using Microsoft.EntityFrameworkCore
 @using QuizApp.Models
@@ -12,7 +12,7 @@
 <h1>Index</h1>
 
 <p>
-    <a href="quizs/create">Create New</a>
+    <a href="quiz/create">Create New</a>
 </p>
 
 <QuickGrid Class="table" Items="context.Quiz">
@@ -21,9 +21,9 @@
     <PropertyColumn Property="quiz => quiz.Questions" />
 
     <TemplateColumn Context="quiz">
-        <a href="@($"quizs/edit?id={quiz.Id}")">Edit</a> |
-        <a href="@($"quizs/details?id={quiz.Id}")">Details</a> |
-        <a href="@($"quizs/delete?id={quiz.Id}")">Delete</a>
+        <a href="@($"quiz/edit?id={quiz.Id}")">Edit</a> |
+        <a href="@($"quiz/details?id={quiz.Id}")">Details</a> |
+        <a href="@($"quiz/delete?id={quiz.Id}")">Delete</a>
     </TemplateColumn>
 </QuickGrid>
 
