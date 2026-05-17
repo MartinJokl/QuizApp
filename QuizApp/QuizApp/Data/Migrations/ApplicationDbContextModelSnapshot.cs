@@ -240,7 +240,7 @@ namespace QuizApp.Migrations
                     b.Property<bool>("Correct")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int?>("QuestionId")
+                    b.Property<int>("QuestionId")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Text")
@@ -264,7 +264,7 @@ namespace QuizApp.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("TEXT");
 
-                    b.Property<int?>("QuizId")
+                    b.Property<int>("QuizId")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("TimeSeconds")
@@ -403,14 +403,18 @@ namespace QuizApp.Migrations
                 {
                     b.HasOne("QuizApp.Models.Question", null)
                         .WithMany("Answers")
-                        .HasForeignKey("QuestionId");
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("QuizApp.Models.Question", b =>
                 {
                     b.HasOne("QuizApp.Models.Quiz", null)
                         .WithMany("Questions")
-                        .HasForeignKey("QuizId");
+                        .HasForeignKey("QuizId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("QuizApp.Models.Question", b =>

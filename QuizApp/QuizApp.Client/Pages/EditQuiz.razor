@@ -3,7 +3,7 @@
 @using QuizApp.Client.Dtos
 @using Microsoft.AspNetCore.Authorization
 @using QuizApp.Client.Services
-@rendermode InteractiveAuto
+@rendermode InteractiveServer
 @attribute [Authorize]
 @inject IQuizApiRequester QuizApiRequester
 @inject AuthenticationStateProvider AuthenticationStateProvider
@@ -124,6 +124,33 @@
 
     private QuizDto quiz = new();
 
+    protected async override Task OnInitializedAsync()
+    {
+        if (Id is null)
+            return;
+
+        QuizDto? quizDto = await QuizApiRequester.GetQuiz(Id.Value);
+        if (quizDto is null)
+        {
+            NavigationManager.NotFound();
+            return;
+        }
+
+        quiz.Name = quizDto.Name;
+        foreach (QuestionDto question in quizDto.Questions)
+        {
+            quiz.Questions.Add(new QuestionDto());
+            quiz.Questions[^1].Prompt = question.Prompt;
+            quiz.Questions[^1].TimeSeconds = question.TimeSeconds;
+            quiz.Questions[^1].Id = question.Id;
+            for (int i = 0; i < question.Answers.Count(); i++)
+            {
+                quiz.Questions[^1].Answers[i] = question.Answers[i];
+            }
+        }
+        
+    }
+
     private void GoToInfo()
     {
         onInfo = true;
@@ -150,11 +177,27 @@
             return;
         } 
 
+        if (Id is null)
+            await PostQuiz();
+        else
+            await UpdateQuiz();
+    }
+
+    private async Task PostQuiz()
+    {
         (bool success, int id) = await QuizApiRequester.PostQuiz(quiz);
         if (!success)
             errorMessage = "Something went wrong.";
         else
             NavigationManager.NavigateTo($"/quiz/details/{id}");
+    }
+    private async Task UpdateQuiz()
+    {
+        bool success = await QuizApiRequester.UpdateQuiz(quiz, Id!.Value);
+        if (!success)
+            errorMessage = "Something went wrong.";
+        else
+            NavigationManager.NavigateTo($"/quiz/details/{Id}");
     }
 
     private void DeleteQuestion()

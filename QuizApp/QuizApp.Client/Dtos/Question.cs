@@ -2,11 +2,10 @@ namespace QuizApp.Client.Dtos;
 
 public class QuestionDto
 {
+    public int? Id { get; set; }
     public string? Prompt { get; set; }
 
     public AnswerDto[] Answers { get; set; } = new AnswerDto[4];
-
-    public int CorrectIndex { get; set; }
 
     public int TimeSeconds { get; set; } = 30;
 

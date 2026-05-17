@@ -1,12 +1,14 @@
 @page "/quiz"
 @using QuizApp.Dtos
 @using QuizApp.Services
+@using QuizApp.Data
 @inject NavigationManager NavigationManager
 @inject QuizDbService QuizDbService
+@inject ApplicationDbContext ApplicationDbContext
 
 <PageTitle>Index</PageTitle>
 
-<h1 class="title">Browse quizzes</h1>
+<h1 class="title">@title</h1>
 @foreach (QuizWithCreatorDto quiz in quizzes)
 {
     <a 
@@ -25,8 +27,16 @@
 @code {
     private QuizWithCreatorDto[] quizzes = [];
 
+    [SupplyParameterFromQuery]
+    private string? Creator { get; set; }
+    private string title = "Browse quizzes";
     protected override async Task OnInitializedAsync()
     {
-        quizzes = await QuizDbService.GetQuizzes();
+        quizzes = await QuizDbService.GetQuizzes(Creator);
+        if (Creator is not null)
+        {
+            string? creatorName = ApplicationDbContext.Users.Find(Creator)?.UserName;
+            title = $"Browse quizzes by {creatorName}";
+        }
     }
 }

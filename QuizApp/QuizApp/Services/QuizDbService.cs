@@ -73,6 +73,7 @@ public class QuizDbService(ApplicationDbContext context)
                         .Select(question => new QuestionDto
                         {
                             Prompt = question.Prompt,
+                            Id = question.Id,
                             TimeSeconds = question.TimeSeconds,
                             Answers = _context.Answer
                             .Where(answer => answer.QuestionId == question.Id) // TODO: make less ugly
@@ -92,10 +93,25 @@ public class QuizDbService(ApplicationDbContext context)
             return null;
         return quiz[0];
     }
-    public async Task<QuizWithCreatorDto[]> GetQuizzes()
+    public async Task<QuizWithCreatorDto[]> GetQuizzes(string? creator = null)
     {
-        var result = await _context.Quiz
-            .Join(
+        var query = _context.Quiz.AsQueryable();
+        if (creator is not null)
+            query = query.Where(quiz => quiz.OwnerID == creator);
+
+        var r = await query.Join(
+                _context.Users,
+                quiz => quiz.OwnerID,
+                user => user.Id,
+                (quiz, user) => new
+                {
+                    quiz.Id,
+                    quiz.Name,
+                    CreatorName = user.UserName
+                }
+            ).ToArrayAsync();
+
+        var result = await query.Join(
                 _context.Users,
                 quiz => quiz.OwnerID,
                 user => user.Id,
@@ -147,6 +163,10 @@ public class QuizDbService(ApplicationDbContext context)
         {
             return null;
         }
+/*
+        await _context.Question // vymazat stary samo se to nedeje
+            .Where(question => question.QuizId == id)
+            .ExecuteDeleteAsync();*/
 
         Quiz? quiz = await _context.Quiz.FindAsync(id);
         if (quiz is null)
@@ -154,11 +174,13 @@ public class QuizDbService(ApplicationDbContext context)
         if (quiz.OwnerID != userId)
             return null;
 
+
         quiz.Name = newQuiz.Name;
         quiz.Questions = [.. newQuiz.Questions.Select(question => new Question
         {
             Prompt = question.Prompt,
             TimeSeconds = question.TimeSeconds,
+            Id = question.Id ?? 0,
             Answers = [.. question.Answers
             .Where(answer => answer.Text is not null)
             .Select(answer => new Answer
