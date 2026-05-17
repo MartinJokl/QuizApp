@@ -78,6 +78,9 @@ else
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.UseAntiforgery();
 
 app.MapStaticAssets();
@@ -91,7 +94,5 @@ app.MapAdditionalIdentityEndpoints();
 
 app.MapControllers();
 
-app.UseAuthentication();
-app.UseAuthorization();
 
 app.Run();
