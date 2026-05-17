@@ -16,7 +16,7 @@
         class="gap-8 items-center flex flex-col absolute top-20 p-4 bg-bg-light left-0 border border-border transition-transform rounded-br-md @(showPhoneNavbar ? "" : "-translate-x-40") md:flex md:bg-transparent md:flex-row md:static md:translate-0 md:border-none">
 
         <NavLink @onclick="ToggleNavbar" class="text-2xl" ActiveClass="underline" href="/" Match="NavLinkMatch.All">
-            Quizapp
+            Quiz app
         </NavLink>
         <NavLink @onclick="ToggleNavbar" class="text-2xl" ActiveClass="underline" href="/game/join">Join</NavLink>
         <NavLink @onclick="ToggleNavbar" class="text-2xl" ActiveClass="underline" href="/quiz" Match="NavLinkMatch.All">Browse</NavLink>
@@ -30,10 +30,12 @@
                     Register</NavLink>
                 </NotAuthorized>
                 <Authorized>
+                    <!--
                         <NavLink @onclick="ToggleNavbar" class="text-2xl flex justify-center items-center" ActiveClass="underline" href="/Account/Manage">
                         <span class="material-icons">account_circle</span>
                         @context.User.Identity?.Name
                     </NavLink>
+                    -->
                     <form action="Account/Logout" method="post">
                         <AntiforgeryToken />
                         <input type="hidden" name="ReturnUrl" value="@currentUrl" />

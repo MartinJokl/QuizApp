@@ -9,6 +9,8 @@
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager NavigationManager
 
+<PageTitle>@(Id is null ? "Create a quiz" : "Edit a quiz")</PageTitle>
+
 <div class="h-full grid grid-cols-[auto_1fr] pt-10">
     <aside class="w-40 bg-bg h-full text-center pt-2 rounded-tr-md">
         <button @onclick="GoToInfo"
@@ -32,7 +34,7 @@
     <div class="h-full flex flex-col">
         @if (onInfo)
         {
-            <h1 class="title">Edit quiz</h1>
+            <h1 class="title">@(Id is null ? "Create a quiz" : "Edit a quiz")</h1>
             <div class="form-container mx-auto">
                 <div class="form-element">
                     <label for="name" class="form-label">Name:</label>

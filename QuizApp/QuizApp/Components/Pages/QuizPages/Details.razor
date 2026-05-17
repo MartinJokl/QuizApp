@@ -7,7 +7,7 @@
 @inject IJSRuntime JSRuntime
 @attribute [StreamRendering]
 
-<PageTitle>Details</PageTitle>
+<PageTitle>Quiz details</PageTitle>
 
 
 @if (quiz is null)
@@ -29,7 +29,7 @@ else
                 <span class="material-icons">share</span>
                 Share
             </button>
-            <a href="" class="button-primary">Host quiz</a>
+            <a href=@($"/game/create/{quiz.Id}") class="button-primary">Host quiz</a>
         </div>
         <p id="clipboard-feedback" class="text-success text-center mt-1 invisible">Feedback text</p>
         <AuthorizeView>
