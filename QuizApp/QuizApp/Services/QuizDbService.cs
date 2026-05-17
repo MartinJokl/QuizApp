@@ -4,6 +4,7 @@ using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using QuizApp.Client.Dtos;
 using QuizApp.Data;
+using QuizApp.Dtos;
 using QuizApp.Models;
 
 namespace QuizApp.Services;
@@ -41,13 +42,84 @@ public class QuizDbService(ApplicationDbContext context)
         await _context.SaveChangesAsync();
         return quiz;
     }
-    public async Task<Quiz?> GetQuiz(int id)
+    public async Task<QuizWithEverythingDto?> GetQuiz(int id)
     {
-        return await _context.Quiz.FindAsync(id);
+        QuizWithEverythingDto[] quiz = await _context.Quiz
+            .Where(quiz => quiz.Id == id)
+            .Join(
+                _context.Users,
+                quiz => quiz.OwnerID,
+                user => user.Id,
+                (quiz, user) => new
+                {
+                    quiz.Id,
+                    quiz.Name,
+                    CreatorName = user.UserName,
+                    CreatorId = user.Id
+                }
+            )
+            .GroupJoin(
+                _context.Question,
+                quiz => quiz.Id,
+                question => question.QuizId,
+                (quiz, questions) => new QuizWithEverythingDto
+                {
+                    Id = quiz.Id,
+                    Name = quiz.Name,
+                    CreatorName = quiz.CreatorName,
+                    CreatorId = quiz.CreatorId,
+                    QuestionCount = questions.Count(),
+                    Questions = questions
+                        .Select(question => new QuestionDto
+                        {
+                            Prompt = question.Prompt,
+                            TimeSeconds = question.TimeSeconds,
+                            Answers = _context.Answer
+                            .Where(answer => answer.QuestionId == question.Id) // TODO: make less ugly
+                            .Select(answer => new AnswerDto
+                            {
+                                Text = answer.Text,
+                                Correct = answer.Correct
+                            })
+                            .ToArray()
+                        })
+                        .ToList()
+                }
+            )
+            .ToArrayAsync();
+        
+        if (quiz.Length != 1)
+            return null;
+        return quiz[0];
     }
-    public async Task<Quiz[]> GetQuizzes()
+    public async Task<QuizWithCreatorDto[]> GetQuizzes()
     {
-        return await _context.Quiz.ToArrayAsync();
+        var result = await _context.Quiz
+            .Join(
+                _context.Users,
+                quiz => quiz.OwnerID,
+                user => user.Id,
+                (quiz, user) => new
+                {
+                    quiz.Id,
+                    quiz.Name,
+                    CreatorName = user.UserName
+                }
+            )
+            .GroupJoin(
+                _context.Question,
+                quiz => quiz.Id,
+                question => question.QuizId,
+                (quiz, question) => new QuizWithCreatorDto
+                {
+                    Id = quiz.Id,
+                    Name = quiz.Name,
+                    CreatorName = quiz.CreatorName,
+                    QuestionCount = question.Count()
+                }
+            )
+            .ToArrayAsync();
+        return result;
     }
     public async Task<bool> DeleteQuiz(ClaimsPrincipal user, int id)
     {

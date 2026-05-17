@@ -4,6 +4,7 @@ using QuizApp.Models;
 using QuizApp.Client.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using QuizApp.Services;
+using QuizApp.Dtos;
 
 namespace QuizApp.Controllers;
 
@@ -39,18 +40,17 @@ public class QuizController(QuizDbService quizDbService) : ControllerBase
     
     // GET: api/Quiz
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Quiz>>> GetQuizzes()
+    public async Task<ActionResult<QuizWithCreatorDto[]>> GetQuizzes()
     {
-        Quiz[] quiz = await _quizDbService.GetQuizzes();
+        QuizWithCreatorDto[] quiz = await _quizDbService.GetQuizzes();
         return Ok(quiz);
-
     }
 
     // GET: api/Quiz/5
     [HttpGet("{id}")]
     public async Task<ActionResult<Quiz>> GetQuiz(int id)
     {
-        Quiz? quiz = await _quizDbService.GetQuiz(id);
+        QuizWithEverythingDto? quiz = await _quizDbService.GetQuiz(id);
 
         if (quiz is null)
         {

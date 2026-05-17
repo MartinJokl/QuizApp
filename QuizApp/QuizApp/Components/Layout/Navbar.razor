@@ -30,13 +30,14 @@
                     Register</NavLink>
                 </NotAuthorized>
                 <Authorized>
-                    <NavLink @onclick="ToggleNavbar" class="text-2xl" ActiveClass="underline" href="/Account/Login">
+                        <NavLink @onclick="ToggleNavbar" class="text-2xl flex justify-center items-center" ActiveClass="underline" href="/Account/Manage">
+                        <span class="material-icons">account_circle</span>
                         @context.User.Identity?.Name
                     </NavLink>
                     <form action="Account/Logout" method="post">
                         <AntiforgeryToken />
                         <input type="hidden" name="ReturnUrl" value="@currentUrl" />
-                        <button type="submit" class="text-2xl">
+                        <button type="submit" class="text-2xl cursor-pointer">
                             Logout
                         </button>
                     </form>

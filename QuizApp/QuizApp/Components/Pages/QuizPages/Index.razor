@@ -1,39 +1,32 @@
 @page "/quiz"
-@using Microsoft.AspNetCore.Components.QuickGrid
-@using Microsoft.EntityFrameworkCore
-@using QuizApp.Models
-@using QuizApp.Data
-@implements IAsyncDisposable
-@inject IDbContextFactory<QuizApp.Data.ApplicationDbContext> DbFactory
+@using QuizApp.Dtos
+@using QuizApp.Services
 @inject NavigationManager NavigationManager
+@inject QuizDbService QuizDbService
 
 <PageTitle>Index</PageTitle>
 
-<h1>Index</h1>
-
-<p>
-    <a href="quiz/create">Create New</a>
-</p>
-
-<QuickGrid Class="table" Items="context.Quiz">
-    <PropertyColumn Property="quiz => quiz.OwnerID" />
-    <PropertyColumn Property="quiz => quiz.Name" />
-    <PropertyColumn Property="quiz => quiz.Questions" />
-
-    <TemplateColumn Context="quiz">
-        <a href="@($"quiz/edit?id={quiz.Id}")">Edit</a> |
-        <a href="@($"quiz/details?id={quiz.Id}")">Details</a> |
-        <a href="@($"quiz/delete?id={quiz.Id}")">Delete</a>
-    </TemplateColumn>
-</QuickGrid>
+<h1 class="title">Browse quizzes</h1>
+@foreach (QuizWithCreatorDto quiz in quizzes)
+{
+    <a 
+        class="bg-bg m-5 w-[min(90%,800px)] h-30 mx-auto rounded-2xl p-2 block hover:bg-bg-light transition cursor-pointer relative"
+        href="@($"/quiz/details/{quiz.Id}")"
+    >
+        <h3 class="absolute text-center text-xl top-3 right-0 left-0">@quiz.Name</h3>
+        <p class="absolute top-3 right-3 text-text-muted flex justify-center items-center">
+            <span class="material-icons md-18">account_circle</span>
+            @quiz.CreatorName
+        </p>
+        <p class="absolute bottom-3 right-3 text-text-muted">@quiz.QuestionCount questions</p>
+    </a>
+}
 
 @code {
-    private ApplicationDbContext context = default!;
+    private QuizWithCreatorDto[] quizzes = [];
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
-        context = DbFactory.CreateDbContext();
+        quizzes = await QuizDbService.GetQuizzes();
     }
-
-    public async ValueTask DisposeAsync() => await context.DisposeAsync();
 }

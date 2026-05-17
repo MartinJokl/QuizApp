@@ -154,7 +154,7 @@
         if (!success)
             errorMessage = "Something went wrong.";
         else
-            NavigationManager.NavigateTo($"/quiz/details?id={id}");
+            NavigationManager.NavigateTo($"/quiz/details/{id}");
     }
 
     private void DeleteQuestion()

@@ -1,4 +1,4 @@
-@page "/quiz/delete"
+@page "/quiz/delete/{id:int}"
 @using Microsoft.EntityFrameworkCore
 @using QuizApp.Models
 @inject IDbContextFactory<QuizApp.Data.ApplicationDbContext> DbFactory
@@ -40,8 +40,8 @@
 @code {
     private Quiz? quiz;
 
-    [SupplyParameterFromQuery]
-    private int Id { get; set; }
+    [Parameter]
+    public int Id { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
