@@ -1,5 +1,9 @@
 {
   "dependencies": {
+    "@tailwindcss/cli": "^4.3.0",
     "tailwindcss": "^4.2.4"
+  },
+  "scripts": {
+    "tailwind": "npx @tailwindcss/cli -i ./Styles/input.css -o ./QuizApp/wwwroot/tailwind.css --watch"
   }
 }
