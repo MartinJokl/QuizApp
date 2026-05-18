@@ -6,42 +6,43 @@
 @inject QuizDbService QuizDbService
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JSRuntime
+@rendermode InteractiveServer
 @attribute [StreamRendering]
 
 <PageTitle>Quiz details</PageTitle>
 
 
-@if (quiz is null)
+@if (Quiz is null)
 {
     <p class="title">Loading...</p>
 }
 else
 {
     <div class="bg-bg w-[min(90%,800px)] mx-auto mt-20 rounded-2xl p-3">
-        <h1 class="title">@quiz.Name</h1>
-        <p class="text-text-muted text-center">@quiz.QuestionCount questions</p>
+        <h1 class="title">@Quiz.Name</h1>
+        <p class="text-text-muted text-center">@Quiz.QuestionCount questions</p>
 
         <div class="flex justify-center gap-2 mt-10">
-            <a href=@($"/quiz?creator={quiz.CreatorId}") class="button-secondary flex justify-center items-center gap-0.5">
+            <a href=@($"/quiz?creator={Quiz.CreatorId}") class="button-secondary flex justify-center items-center gap-0.5">
                 <span class="material-icons">account_circle</span>
-                @quiz.CreatorName
+                @Quiz.CreatorName
             </a>
-            <button onclick="copyToClipboard()" class="button-secondary flex justify-center items-center gap-0.5">
+            <button @onclick="CopyUrl" class="button-secondary flex justify-center items-center gap-0.5">
                 <span class="material-icons">share</span>
                 Share
             </button>
-            <a href=@($"/game/create/{quiz.Id}") class="button-primary">Host quiz</a>
+            <a href=@($"/game/create/{Quiz.Id}") class="button-primary">Host quiz</a>
         </div>
-        <p id="clipboard-feedback" class="text-success text-center mt-1 invisible">Feedback text</p>
+        <p id="clipboard-feedback" class="text-success text-center mt-1 @(showCopyFeedback ? "" : "invisible")">Link copied to clipboard</p>
         <AuthorizeView>
-            @if (context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value == quiz.CreatorId)
+            @if (context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value == Quiz.CreatorId)
             {
                 <div class="flex justify-center gap-2 mt-1">
-                    <a href=@($"/quiz/edit/{quiz.Id}") class="button-secondary flex justify-center items-center gap-0.5">
+                    <a href=@($"/quiz/edit/{Quiz.Id}") class="button-secondary flex justify-center items-center gap-0.5">
                         <span class="material-icons">edit</span>
                         Edit
                     </a>
-                    <a href=@($"/quiz/delete/{quiz.Id}") class="button-danger flex justify-center items-center gap-0.5">
+                    <a href=@($"/quiz/delete/{Quiz.Id}") class="button-danger flex justify-center items-center gap-0.5">
                         <span class="material-icons">delete</span>
                         Delete
                     </a>
@@ -50,7 +51,7 @@ else
         </AuthorizeView>
         <h3 class="text-xl text-center mt-4">Questions:</h3>
         <ol class="list-decimal list-inside w-max mx-auto text-text-muted">
-            @foreach (QuestionDto question in quiz.Questions)
+                @foreach (QuestionDto question in Quiz.Questions)
             {
                 <li class="mb-4 text-lg">
                     @question.Prompt
@@ -67,20 +68,34 @@ else
 }
 
 @code {
-    private QuizWithEverythingDto? quiz;
+    [PersistentState(AllowUpdates = true)]
+    public QuizWithEverythingDto? Quiz { get; set; }
+    private bool showCopyFeedback = false;
 
     [Parameter]
     public int Id { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
+        if (Quiz is not null)
+            return;
+
         // await Task.Delay(600);
 
-        quiz = await QuizDbService.GetQuiz(Id);
+        Quiz = await QuizDbService.GetQuiz(Id);
 
-        if (quiz is null)
+        if (Quiz is null)
         {
             NavigationManager.NotFound();
         }
+    }
+
+    private async Task CopyUrl()
+    {
+        await JSRuntime.InvokeVoidAsync("copyUrlToClipboard");
+        showCopyFeedback = true;
+        StateHasChanged();
+        await Task.Delay(2000);
+        showCopyFeedback = false;
     }
 }
