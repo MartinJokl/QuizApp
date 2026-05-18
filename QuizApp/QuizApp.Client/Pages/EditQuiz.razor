@@ -3,119 +3,127 @@
 @using QuizApp.Client.Dtos
 @using Microsoft.AspNetCore.Authorization
 @using QuizApp.Client.Services
-@rendermode InteractiveServer
+@rendermode InteractiveAuto
 @attribute [Authorize]
+@attribute [StreamRendering]
 @inject IQuizApiRequester QuizApiRequester
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager NavigationManager
 
 <PageTitle>@(Id is null ? "Create a quiz" : "Edit a quiz")</PageTitle>
 
-<div class="h-full grid grid-cols-[auto_1fr] pt-10">
-    <aside class="w-40 bg-bg h-full text-center pt-2 rounded-tr-md">
-        <button @onclick="GoToInfo"
-                class="transition bg-bg-light w-[90%] cursor-pointer rounded-md py-1 @(onInfo ? "bg-border" : "hover:bg-bg-superlight")">
-            General
-        </button>
-        <div class="font-bold mb-1 mt-5 text-center">Questions (@quiz.Questions.Count):</div>
-        <div class="flex flex-col gap-3 items-center rounded-md">
-            @for (int i = 0; i < quiz.Questions.Count; i++)
+@if (Quiz is null)
+{
+    <h1 class="title">Loading...</h1>
+}
+else 
+{
+    <div class="h-full grid grid-cols-[auto_1fr] pt-10">
+        <aside class="w-40 bg-bg h-full text-center pt-2 rounded-tr-md">
+            <button @onclick="GoToInfo"
+                    class="transition bg-bg-light w-[90%] cursor-pointer rounded-md py-1 @(onInfo ? "bg-border" : "hover:bg-bg-superlight")">
+                General
+            </button>
+            <div class="font-bold mb-1 mt-5 text-center">Questions (@Quiz.Questions.Count):</div>
+            <div class="flex flex-col gap-3 items-center rounded-md">
+                @for (int i = 0; i < Quiz.Questions.Count; i++)
+                {
+                    int question = i;
+                    <button @onclick="() => SwitchQuestion(question)"
+                            class="transition bg-bg-light w-[90%] cursor-pointer rounded-md py-1 @(!onInfo && currentQuestion == i ? "bg-border" : "hover:bg-bg-superlight")">Question
+                        @(i + 1)
+
+                    </button>
+                }
+                <button @onclick="AddQuestion" class="text-3xl w-[90%] button-secondary">+</button>
+            </div>
+        </aside>
+        <div class="h-full flex flex-col">
+            @if (onInfo)
             {
-                int question = i;
-                <button @onclick="() => SwitchQuestion(question)"
-                        class="transition bg-bg-light w-[90%] cursor-pointer rounded-md py-1 @(!onInfo && currentQuestion == i ? "bg-border" : "hover:bg-bg-superlight")">Question
-                    @(i + 1)
-
-                </button>
+                <h1 class="title">@(Id is null ? "Create a quiz" : "Edit a quiz")</h1>
+                <div class="form-container mx-auto">
+                    <div class="form-element">
+                        <label for="name" class="form-label">Name:</label>
+                        <input id="name" @bind="Quiz.Name" class="form-input" placeholder="Animal quiz" />
+                    </div>
+                    <span class="form-validation">@errorMessage</span>
+                    <div class="grid grid-cols-2 gap-2 mt-4">
+                        <a href="/" class="button-secondary">Cancel</a>
+                        <button @onclick="SaveQuizAsync" class="button-primary">Save</button>
+                    </div>
+                </div>
             }
-            <button @onclick="AddQuestion" class="text-3xl w-[90%] button-secondary">+</button>
-        </div>
-    </aside>
-    <div class="h-full flex flex-col">
-        @if (onInfo)
-        {
-            <h1 class="title">@(Id is null ? "Create a quiz" : "Edit a quiz")</h1>
-            <div class="form-container mx-auto">
-                <div class="form-element">
-                    <label for="name" class="form-label">Name:</label>
-                    <input id="name" @bind="quiz.Name" class="form-input" placeholder="Animal quiz" />
-                </div>
-                <span class="form-validation">@errorMessage</span>
-                <div class="grid grid-cols-2 gap-2 mt-4">
-                    <a href="/" class="button-secondary">Cancel</a>
-                    <button @onclick="SaveQuizAsync" class="button-primary">Save</button>
-                </div>
-            </div>
-        }
-        else if (currentQuestion < quiz.Questions.Count)
-        {
-            <h1 class="title">Edit question @(currentQuestion + 1)</h1>
-            <div class="form-container mx-auto">
-                <div class="form-element">
-                    <label for="name" class="form-label">Question:</label>
-                    <input @bind="quiz.Questions[currentQuestion].Prompt" id="name" class="form-input"
-                           placeholder="What animal has 4 legs?" />
-                </div>
-                <div class="form-element">
-                    <label for="time" class="form-label">Time (seconds):</label>
-                    <div class="flex">
-                        <input @bind="quiz.Questions[currentQuestion].TimeSeconds" @bind:event="oninput" id="time"
-                               class="flex-1" type="range" min="3" max="300" />
-                        <div>@(quiz.Questions[currentQuestion].TimeSeconds)s</div>
+            else if (currentQuestion < Quiz.Questions.Count)
+            {
+                <h1 class="title">Edit question @(currentQuestion + 1)</h1>
+                <div class="form-container mx-auto">
+                    <div class="form-element">
+                        <label for="name" class="form-label">Question:</label>
+                        <input @bind="Quiz.Questions[currentQuestion].Prompt" id="name" class="form-input"
+                            placeholder="What animal has 4 legs?" />
+                    </div>
+                    <div class="form-element">
+                        <label for="time" class="form-label">Time (seconds):</label>
+                        <div class="flex">
+                            <input @bind="Quiz.Questions[currentQuestion].TimeSeconds" @bind:event="oninput" id="time"
+                                class="flex-1" type="range" min="3" max="300" />
+                            <div>@(Quiz.Questions[currentQuestion].TimeSeconds)s</div>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <button @onclick="DeleteQuestion" class="button-danger w-full">Delete question</button>
                     </div>
                 </div>
-                <div class="mt-4">
-                    <button @onclick="DeleteQuestion" class="button-danger w-full">Delete question</button>
-                </div>
-            </div>
-            <div class="grid md:grid-cols-2 md:grid-rows-2 grid-rows-4 flex-1 m-5 gap-4">
-                <div
-                    class="bg-red-800 p-5 rounded-2xl flex flex-col shadow-[0_8px] hover:shadow-[0_6px] hover:translate-y-0.5 transition shadow-red-950">
-                    <div>
-                        <label for="a1" class="text-2xl">Correct:</label>
-                        <input type="checkbox" @bind="quiz.Questions[currentQuestion].Answers[0].Correct" name="answer"
-                               id="a1" value="a1" class="w-5 h-5">
+                <div class="grid md:grid-cols-2 md:grid-rows-2 grid-rows-4 flex-1 m-5 gap-4">
+                    <div
+                        class="bg-red-800 p-5 rounded-2xl flex flex-col shadow-[0_8px] hover:shadow-[0_6px] hover:translate-y-0.5 transition shadow-red-950">
+                        <div>
+                            <label for="a1" class="text-2xl">Correct:</label>
+                            <input type="checkbox" @bind="Quiz.Questions[currentQuestion].Answers[0].Correct" name="answer"
+                                id="a1" value="a1" class="w-5 h-5">
+                        </div>
+                        <textarea @bind="Quiz.Questions[currentQuestion].Answers[0].Text"
+                                class="block w-full m-auto text-2xl text-center resize-none flex-1" placeholder="Answer 1" />
                     </div>
-                    <textarea @bind="quiz.Questions[currentQuestion].Answers[0].Text"
-                              class="block w-full m-auto text-2xl text-center resize-none flex-1" placeholder="Answer 1" />
-                </div>
-                <div
-                    class="bg-blue-800 p-5 rounded-2xl flex flex-col shadow-[0_8px] hover:shadow-[0_6px] hover:translate-y-0.5 transition shadow-blue-950">
-                    <div>
-                        <label for="a2" class="text-2xl">Correct:</label>
-                        <input type="checkbox" @bind="quiz.Questions[currentQuestion].Answers[1].Correct" name="answer"
-                               id="a2" value="a2" class="w-5 h-5">
+                    <div
+                        class="bg-blue-800 p-5 rounded-2xl flex flex-col shadow-[0_8px] hover:shadow-[0_6px] hover:translate-y-0.5 transition shadow-blue-950">
+                        <div>
+                            <label for="a2" class="text-2xl">Correct:</label>
+                            <input type="checkbox" @bind="Quiz.Questions[currentQuestion].Answers[1].Correct" name="answer"
+                                id="a2" value="a2" class="w-5 h-5">
+                        </div>
+                        <textarea @bind="Quiz.Questions[currentQuestion].Answers[1].Text"
+                                class="block w-full m-auto text-2xl text-center resize-none flex-1" placeholder="Answer 2" />
                     </div>
-                    <textarea @bind="quiz.Questions[currentQuestion].Answers[1].Text"
-                              class="block w-full m-auto text-2xl text-center resize-none flex-1" placeholder="Answer 2" />
-                </div>
-                <div
-                    class="bg-green-800 p-5 rounded-2xl flex flex-col shadow-[0_8px] hover:shadow-[0_6px] hover:translate-y-0.5 transition shadow-green-950">
-                    <div>
-                        <label for="a3" class="text-2xl">Correct:</label>
-                        <input type="checkbox" @bind="quiz.Questions[currentQuestion].Answers[2].Correct" name="answer"
-                               id="a3" value="a3" class="w-5 h-5">
+                    <div
+                        class="bg-green-800 p-5 rounded-2xl flex flex-col shadow-[0_8px] hover:shadow-[0_6px] hover:translate-y-0.5 transition shadow-green-950">
+                        <div>
+                            <label for="a3" class="text-2xl">Correct:</label>
+                            <input type="checkbox" @bind="Quiz.Questions[currentQuestion].Answers[2].Correct" name="answer"
+                                id="a3" value="a3" class="w-5 h-5">
+                        </div>
+                        <textarea @bind="Quiz.Questions[currentQuestion].Answers[2].Text"
+                                class="block w-full m-auto text-2xl text-center resize-none flex-1"
+                                placeholder="Answer 3 (optional)" />
                     </div>
-                    <textarea @bind="quiz.Questions[currentQuestion].Answers[2].Text"
-                              class="block w-full m-auto text-2xl text-center resize-none flex-1"
-                              placeholder="Answer 3 (optional)" />
-                </div>
-                <div
-                    class="bg-yellow-700 p-5 rounded-2xl flex flex-col shadow-[0_8px] hover:shadow-[0_6px] hover:translate-y-0.5 transition shadow-yellow-950">
-                    <div>
-                        <label for="a4" class="text-2xl">Correct:</label>
-                        <input type="checkbox" @bind="quiz.Questions[currentQuestion].Answers[3].Correct" name="answer"
-                               id="a4" value="a4" class="w-5 h-5">
+                    <div
+                        class="bg-yellow-700 p-5 rounded-2xl flex flex-col shadow-[0_8px] hover:shadow-[0_6px] hover:translate-y-0.5 transition shadow-yellow-950">
+                        <div>
+                            <label for="a4" class="text-2xl">Correct:</label>
+                            <input type="checkbox" @bind="Quiz.Questions[currentQuestion].Answers[3].Correct" name="answer"
+                                id="a4" value="a4" class="w-5 h-5">
+                        </div>
+                        <textarea @bind="Quiz.Questions[currentQuestion].Answers[3].Text"
+                                class="block w-full m-auto text-2xl text-center resize-none flex-1"
+                                placeholder="Answer 4 (optional)" />
                     </div>
-                    <textarea @bind="quiz.Questions[currentQuestion].Answers[3].Text"
-                              class="block w-full m-auto text-2xl text-center resize-none flex-1"
-                              placeholder="Answer 4 (optional)" />
                 </div>
-            </div>
-        }
+            }
 
+        </div>
     </div>
-</div>
+}
 
 @code {
     [Parameter]
@@ -124,13 +132,23 @@
     private bool onInfo = true;
     private string errorMessage = "";
 
-    private QuizDto quiz = new();
+    [PersistentState(AllowUpdates = true)]
+    public QuizDto? Quiz { get; set; }
 
     protected async override Task OnInitializedAsync()
     {
         if (Id is null)
+        {
+            Quiz = new QuizDto();
             return;
+        }
 
+        if (Quiz is not null)
+        {
+            return;
+        }
+
+        await Task.Delay(600);
         QuizDto? quizDto = await QuizApiRequester.GetQuiz(Id.Value);
         if (quizDto is null)
         {
@@ -138,16 +156,17 @@
             return;
         }
 
-        quiz.Name = quizDto.Name;
+        Quiz = new QuizDto();
+        Quiz.Name = quizDto.Name;
         foreach (QuestionDto question in quizDto.Questions)
         {
-            quiz.Questions.Add(new QuestionDto());
-            quiz.Questions[^1].Prompt = question.Prompt;
-            quiz.Questions[^1].TimeSeconds = question.TimeSeconds;
-            quiz.Questions[^1].Id = question.Id;
+            Quiz.Questions.Add(new QuestionDto());
+            Quiz.Questions[^1].Prompt = question.Prompt;
+            Quiz.Questions[^1].TimeSeconds = question.TimeSeconds;
+            Quiz.Questions[^1].Id = question.Id;
             for (int i = 0; i < question.Answers.Count(); i++)
             {
-                quiz.Questions[^1].Answers[i] = question.Answers[i];
+                Quiz.Questions[^1].Answers[i] = question.Answers[i];
             }
         }
         
@@ -166,8 +185,8 @@
 
     private void AddQuestion()
     {
-        quiz.Questions.Add(new QuestionDto());
-        SwitchQuestion(quiz.Questions.Count - 1);
+        Quiz!.Questions.Add(new QuestionDto());
+        SwitchQuestion(Quiz.Questions.Count - 1);
     }
 
     private async Task SaveQuizAsync()
@@ -187,7 +206,7 @@
 
     private async Task PostQuiz()
     {
-        (bool success, int id) = await QuizApiRequester.PostQuiz(quiz);
+        (bool success, int id) = await QuizApiRequester.PostQuiz(Quiz!);
         if (!success)
             errorMessage = "Something went wrong.";
         else
@@ -195,7 +214,7 @@
     }
     private async Task UpdateQuiz()
     {
-        bool success = await QuizApiRequester.UpdateQuiz(quiz, Id!.Value);
+        bool success = await QuizApiRequester.UpdateQuiz(Quiz!, Id!.Value);
         if (!success)
             errorMessage = "Something went wrong.";
         else
@@ -204,21 +223,21 @@
 
     private void DeleteQuestion()
     {
-        quiz.Questions.RemoveAt(currentQuestion);
+        Quiz!.Questions.RemoveAt(currentQuestion);
     }
 
     private string? ValidateQuiz()
     {
-        if (string.IsNullOrWhiteSpace(quiz.Name))
+        if (string.IsNullOrWhiteSpace(Quiz!.Name))
             return "You have to enter a name.";
-        if (quiz.Name.Length > 30)
+        if (Quiz.Name.Length > 30)
             return "Thr Name can not be longer than 30 characters.";
-        if (quiz.Questions.Count == 0)
+        if (Quiz.Questions.Count == 0)
             return "You have to make questions.";
         
-        for (int i = 0; i < quiz.Questions.Count; i++)
+        for (int i = 0; i < Quiz.Questions.Count; i++)
         {
-            QuestionDto question = quiz.Questions[i];
+            QuestionDto question = Quiz.Questions[i];
 
             if (string.IsNullOrWhiteSpace(question.Prompt))
                 return $"Question {i + 1} is empty";

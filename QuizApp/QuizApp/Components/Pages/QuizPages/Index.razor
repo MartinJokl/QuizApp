@@ -5,37 +5,47 @@
 @inject NavigationManager NavigationManager
 @inject QuizDbService QuizDbService
 @inject ApplicationDbContext ApplicationDbContext
+@attribute [StreamRendering]
 
 <PageTitle>Browse quizzes</PageTitle>
 
-<h1 class="title">@title</h1>
-@foreach (QuizWithCreatorDto quiz in quizzes)
+@if (quizzes is null)
 {
-    <a 
-        class="bg-bg m-5 w-[min(90%,800px)] h-30 mx-auto rounded-2xl p-2 block hover:bg-bg-light transition cursor-pointer relative"
-        href="@($"/quiz/details/{quiz.Id}")"
-    >
-        <h3 class="absolute text-center text-xl top-3 right-0 left-0">@quiz.Name</h3>
-        <p class="absolute top-3 right-3 text-text-muted flex justify-center items-center">
-            <span class="material-icons md-18">account_circle</span>
-            @quiz.CreatorName
-        </p>
-        <p class="absolute bottom-3 right-3 text-text-muted">@quiz.QuestionCount questions</p>
-    </a>
+    <p class="title">Loading...</p>
 }
-@if (quizzes.Count() == 0)
+else
 {
-    <p class="text-center text-text-muted">No quizzes found.</p>
+    <h1 class="title">@title</h1>
+    @foreach (QuizWithCreatorDto quiz in quizzes)
+    {
+        <a 
+            class="bg-bg m-5 w-[min(90%,800px)] h-30 mx-auto rounded-2xl p-2 block hover:bg-bg-light transition cursor-pointer relative"
+            href="@($"/quiz/details/{quiz.Id}")"
+        >
+            <h3 class="absolute text-center text-xl top-3 right-0 left-0">@quiz.Name</h3>
+            <p class="absolute top-3 right-3 text-text-muted flex justify-center items-center">
+                <span class="material-icons md-18">account_circle</span>
+                @quiz.CreatorName
+            </p>
+            <p class="absolute bottom-3 right-3 text-text-muted">@quiz.QuestionCount questions</p>
+        </a>
+    }
+    @if (quizzes.Count() == 0)
+    {
+        <p class="text-center text-text-muted">No quizzes found.</p>
+    }
 }
 
 @code {
-    private QuizWithCreatorDto[] quizzes = [];
+    private QuizWithCreatorDto[]? quizzes;
 
     [SupplyParameterFromQuery]
     private string? Creator { get; set; }
     private string title = "Browse quizzes";
     protected override async Task OnInitializedAsync()
     {
+        // await Task.Delay(600);
+
         quizzes = await QuizDbService.GetQuizzes(Creator);
         if (Creator is not null)
         {
