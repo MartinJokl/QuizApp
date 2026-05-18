@@ -2,6 +2,7 @@
 @using QuizApp.Dtos
 @using QuizApp.Services
 @using System.Security.Claims
+@using QuizApp.Client.Dtos
 @inject QuizDbService QuizDbService
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JSRuntime
@@ -47,6 +48,21 @@ else
                 </div>
             }
         </AuthorizeView>
+        <h3 class="text-xl text-center mt-4">Questions:</h3>
+        <ol class="list-decimal list-inside w-max mx-auto text-text-muted">
+            @foreach (QuestionDto question in quiz.Questions)
+            {
+                <li class="mb-4 text-lg">
+                    @question.Prompt
+                    <ul class="list-disc">
+                        @foreach (AnswerDto answer in question.Answers)
+                        {
+                            <li class="ml-10 text-sm">@answer.Text @(answer.Correct ? "✓" : "")</li>
+                        }
+                    </ul>
+                </li>
+            }
+        </ol>
     </div>
 }
 
