@@ -1,15 +1,18 @@
-﻿@page "/game/create/{id:int}"
+﻿@page "/create/{id:int}"
 @using Microsoft.AspNetCore.Authorization
+@using QuizApp.Services.Game
 @using QuizApp.Services
+@using QuizApp.Dtos
 @inject GameService GameService
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager NavigationManager
+@inject QuizDbService QuizDbService
 @attribute [Authorize]
 
 <PageTitle>Create a quiz</PageTitle>
 
 <h1 class="title">Create a game</h1>
-<p class="text-center text-text-muted">Some options i guess</p>
+<p class="text-center text-text-muted">Some settings will be here in the future</p>
 
 <div class="flex justify-center mt-5 gap-3">
     <a href="/" class="button-secondary">Cancel</a>
@@ -26,7 +29,14 @@
 
     private async Task CreateGameAsync()
     {
-        int gameId = await GameService.CreateGameAsync(AuthenticationStateProvider);
-        NavigationManager.NavigateTo($"/game/host/{gameId}");
+        QuizWithEverythingDto? quiz = await QuizDbService.GetQuiz(Id);
+        if (quiz is null)
+        {
+            NavigationManager.NotFound();
+            return;
+        }
+
+        int gameId = await GameService.CreateGameAsync((await AuthenticationStateProvider.GetAuthenticationStateAsync()).User, quiz);
+        NavigationManager.NavigateTo($"/host/{gameId}");
     }
 }

@@ -1,0 +1,84 @@
+@using System.Security.Claims
+@using QuizApp.Client.Services
+@using QuizApp.Services.Game
+@inject ColorService ColorService
+@implements IDisposable
+
+@if (Game.CurrentGameState == GameState.PlayingQuestion)
+{
+    <div class="grid grid-rows-[auto_1fr] h-full p-5">
+        <div class="mx-5">
+            <h1 class="title">@Game.CurrentQuestion!.Prompt</h1>
+            <div class="grid grid-cols-[1fr_auto] gap-2">
+                <Timer game="Game" />
+                <button class="button-secondary" @onclick="EndQuestion">End question</button>
+            </div>
+        </div>
+        <div class="grid md:grid-cols-2 md:grid-rows-2 grid-rows-4 flex-1 m-5 gap-4">
+            @for (int i = 0; i < Game.CurrentQuestion.Answers.Length; i++)
+            {
+                int index = i;
+                <div class="@ColorService.GetColorFromIndex(i, false) p-5 rounded-2xl flex flex-col shadow-[0_8px] text-xl pt-15 test-center @ColorService.GetColorFromIndex(i, true)"
+                ">@Game.CurrentQuestion.Answers[i].Text</div>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <h1 class="title">@(Game.CurrentQuestionIndex == Game.QuestionCount - 1 ? "Final " : "") Leaderboard</h1>
+    <ol class="list-decimal list-inside w-max w-min-80 mx-auto">
+        @for (int i = 0; i < Math.Min(Game.PlayerRankings!.Length, 5); i++)
+        {
+            <li class="bg-bg p-2 border border-border m-2 w-full rounded-xl text-xl">@Game.PlayerRankings[i].Name - @Game.PlayerRankings[i].Points</li>
+        }
+    </ol>
+    @if (Game.CurrentQuestionIndex == Game.QuestionCount - 1)
+    {
+            <a href="/" class="button-secondary block mx-auto w-max mt-4">Home</a>
+    }
+    else
+    {
+        <button class="block mx-auto button-primary mt-4" @onclick="NextQuestion">Next question</button>
+    }
+}
+
+@code {
+    [Parameter]
+    public Game Game { get; set; } = null!;
+
+    [Parameter]
+    public ClaimsPrincipal User { get; set; } = null!;
+
+    protected override void OnInitialized()
+    {
+        Game.QuestionStart += QuestionStart;
+        Game.QuestionEnd += QuestionEnd;
+    }
+
+    private async void QuestionStart(object source, QuestionStartEventArgs e)
+    {
+        await InvokeAsync(StateHasChanged);
+    }
+    private async void QuestionEnd(object source, QuestionEndEventArgs e)
+    {
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void EndQuestion()
+    {
+        Game.EndQuestion(User);
+    }
+    private void NextQuestion()
+    {
+        Game.NextQuestion(User);
+    }
+
+    public void Dispose()
+    {
+        if (Game is null)
+            return;
+        Game.QuestionStart -= QuestionStart;
+        Game.QuestionEnd -= QuestionEnd;
+    }
+}

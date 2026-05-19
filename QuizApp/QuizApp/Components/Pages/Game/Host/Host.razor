@@ -1,0 +1,71 @@
+﻿@page "/host/{GameCode:int}"
+@using Microsoft.AspNetCore.Authorization
+@using QuizApp.Services.Game
+@using System.Security.Claims
+@rendermode InteractiveServer
+@inject GameService GameService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager NavigationManager
+@layout HeaderlessLayout
+@implements IDisposable
+@attribute [Authorize]
+
+<PageTitle>Host a quiz</PageTitle>
+@if (game is null) {
+    NavigationManager.NotFound();
+}
+else if (game.CurrentGameState == GameState.WaitingForPlayers)
+{
+    <Waiting GameCode="GameCode" playerNames="playerNames" StartGame="StartGame" />
+}
+else if (game.CurrentGameState is GameState.PlayingQuestion or GameState.PlayingPause)
+{
+    <HostPlaying Game="game" User="user" />
+}
+
+@code {
+    private string[] playerNames = [];
+
+    [Parameter]
+    public int GameCode { get; set; }
+
+    private Game? game;
+    private ClaimsPrincipal? user;
+    protected override async Task OnInitializedAsync()
+    {
+        user = (await AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
+        game = GameService.GetGame(GameCode);
+        if (game is null)
+        {
+            NavigationManager.NotFound();
+            return;
+        }
+
+        playerNames = game.GetPlayerNames();
+        game.PlayerListChanged += PlayerListChanged;
+        game.QuestionStart += QuestionStart;
+    }
+
+    private void QuestionStart(object source, QuestionStartEventArgs args)
+    {
+        game?.QuestionStart -= QuestionStart;
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void PlayerListChanged(object source, PlayerListChangedEventArgs args)
+    {
+        playerNames = args.PlayerNames;
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        game?.PlayerListChanged -= PlayerListChanged;
+        game?.QuestionStart -= QuestionStart;
+    }
+
+    private void StartGame()
+    {
+        game!.StartGame(user!);
+    }
+}

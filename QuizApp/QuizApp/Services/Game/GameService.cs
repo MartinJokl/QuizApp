@@ -1,6 +1,8 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Components.Authorization;
+using QuizApp.Dtos;
 
-namespace QuizApp.Services;
+namespace QuizApp.Services.Game;
 
 public class GameService
 {
@@ -11,20 +13,16 @@ public class GameService
         return games.GetValueOrDefault(code);
     }
 
-    public async Task<int> CreateGameAsync(AuthenticationStateProvider authStateProvider)
+    public async Task<int> CreateGameAsync(ClaimsPrincipal user, QuizWithEverythingDto quiz)
     {
-        var authState = await authStateProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
-
-        string? userId = user.FindFirst(u => u.Type.Contains("nameidentifier"))?.Value;
-
+        string? userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         if (user.Identity is null || !user.Identity.IsAuthenticated || userId is null)
         {
             throw new Exception("User is not auhtenticated. I think this cannot happen.");
         }
 
 
-        if (games.Count >= 1000)
+        if (games.Count >= 500_000)
             throw new Exception("Too many games"); // temporary
 
         int code;
@@ -32,7 +30,7 @@ public class GameService
         {
             code = Random.Shared.Next(1, 1_000_000);
         } while (games.ContainsKey(code));
-        Game game = new(userId);
+        Game game = new(userId, quiz);
         games.Add(code, game);
         return code;
     }

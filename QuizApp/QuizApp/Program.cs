@@ -2,10 +2,10 @@ using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using QuizApp.Services;
+using QuizApp.Services.Game;
 using QuizApp.Components;
 using QuizApp.Components.Account;
 using QuizApp.Data;
-using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 using QuizApp.Client.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -56,6 +56,7 @@ builder.Services.AddSingleton<GameJoinInfoSaver>();
 
 builder.Services.AddScoped<IQuizApiRequester, ServerQuizApiRequester>();
 builder.Services.AddScoped<QuizDbService>();
+builder.Services.AddSingleton<ColorService>();
 
 builder.Services.AddControllers();
 

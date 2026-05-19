@@ -1,5 +1,5 @@
-﻿@page "/game/join"
-@using QuizApp.Services
+﻿@page "/join"
+@using QuizApp.Services.Game
 @inject GameService GameService
 @inject NavigationManager NavigationManager
 @rendermode InteractiveServer
@@ -8,7 +8,7 @@
 
 <h1 class="title">Join a game</h1>
 
-<div class="form-container mx-auto">
+<form class="form-container mx-auto" @onsubmit="JoinGame">
     <div class="form-element">
         <label for="joinCode" class="form-label">Join code:</label>
         <input @bind="input" id="joinCode" class="form-input text-3xl remove-arrow" placeholder="493578"
@@ -17,9 +17,9 @@
     <span class="form-validation">@message</span>
     <div class="grid grid-cols-2 gap-2 mt-2">
         <a href="/" class="button-secondary">Cancel</a>
-        <button @onclick="JoinGame" class="button-primary">Join</button>
+        <button type="submit" class="button-primary">Join</button>
     </div>
-</div>
+</form>
 
 @code {
     private int? input;
@@ -38,6 +38,6 @@
             message = "Game does not exist.";
             return;
         }
-        NavigationManager.NavigateTo($"/game/join/{input}");
+        NavigationManager.NavigateTo($"/join/{input}");
     }
 }

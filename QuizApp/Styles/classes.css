@@ -35,7 +35,14 @@
     -webkit-appearance: none;
     margin: 0;
 }
-/*
+
 .remove-arrow {
-    -moz-appearance: textfield;
-}*/
+    appearance: textfield;
+}
+
+.stack-grid {
+    grid-template-areas: "stack";
+}
+.stack-element {
+    grid-area: stack;
+}

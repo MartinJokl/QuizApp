@@ -14,4 +14,6 @@ builder.Services.AddScoped(sp => new HttpClient
 });
 builder.Services.AddScoped<IQuizApiRequester, ClientQuizApiRequester>();
 
+builder.Services.AddSingleton<ColorService>();
+
 await builder.Build().RunAsync();

@@ -31,7 +31,7 @@ else
                 <span class="material-icons">share</span>
                 Share
             </button>
-            <a href=@($"/game/create/{Quiz.Id}") class="button-primary">Host quiz</a>
+            <a href=@($"/create/{Quiz.Id}") class="button-primary">Host quiz</a>
         </div>
         <p id="clipboard-feedback" class="text-success text-center mt-1 @(showCopyFeedback ? "" : "invisible")">Link copied to clipboard</p>
         <AuthorizeView>

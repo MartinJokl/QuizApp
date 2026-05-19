@@ -1,0 +1,51 @@
+@using QuizApp.Services.Game
+@implements IDisposable
+
+@if (game is null)
+{
+    <div>No game</div>
+}
+else
+{   
+
+    <div class="grid grid-cols-[auto_1fr] items-center gap-1">
+        <span class="material-icons md-36">access_alarm</span>
+            <div class="grid stack-grid">
+            <div class="stack-element z-20 p-2 text-xl">@(totalTime - timePassed)s</div>
+            <div class="grid stack-grid stack-element rounded-lg overflow-hidden">
+                <div class="stack-element bg-lime-700" />
+                <div class="stack-element bg-red-700 z-10 ml-auto transition-all" style="width: @((float)timePassed / totalTime * 100)%;" />
+            </div>
+        </div>
+    </div>
+}
+
+
+@code {
+    [Parameter]
+    public Game? game { get; set; }
+    private System.Timers.Timer timer = new(1000);
+
+    private int timePassed = 1;
+    private int totalTime = 1;
+
+    protected override void OnInitialized()
+    {
+        UpdateTime();
+        timer.Elapsed += (_, _) => UpdateTime();
+        timer.Start();
+    }
+
+    private void UpdateTime()
+    {
+        timePassed = (int)game!.questionStopwatch.ElapsedMilliseconds / 1000;
+        totalTime = game.CurrentQuestion?.TimeSeconds ?? 1;
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        timer.Stop();
+        timer.Dispose();
+    }
+}

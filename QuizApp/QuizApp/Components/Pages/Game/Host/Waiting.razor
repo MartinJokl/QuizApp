@@ -1,0 +1,54 @@
+@using QRCoder
+@inject NavigationManager NavigationManager
+
+<h1 class="text-3xl font-semibold text-center mt-8">@($"{NavigationManager.BaseUri}join")</h1>
+<h1 class="text-3xl font-semibold text-center mt-2">Join code: @GameCode</h1>
+
+<p class="text-center text-text-muted mt-5 mb-1 text-xl">Or scan this QR code:</p>
+<img src=@qrCodeSrc alt="QR code to join" class="h-100 mx-auto rounded-2xl">
+
+<h3 class="text-xl text-center mt-10">Players (@playerNames.Length):</h3>
+<div class="flex gap-2 w-[min(90%,800px)] mx-auto justify-center mt-2 flex-wrap">
+    @foreach (string playerName in playerNames)
+    {
+        <div class="bg-bg w-max border-border border px-2 py-1 rounded-md text-xl">@playerName</div>
+    }
+</div>
+<button class="button-primary block mx-auto mt-10" @onclick="OnStartGameClickedAsync">Start game</button>
+
+@code {
+    [Parameter]
+    public Action? StartGame { get; set; }
+
+    [Parameter]
+    public string[] playerNames { get; set; } = [];
+
+    [Parameter]
+    public int GameCode { get; set; }
+
+    private string? qrCodeSrc;
+
+    protected override void OnParametersSet()
+    {
+        MakeQrCode();
+    }
+
+    private void MakeQrCode()
+    {
+        string joinUrl = $"{NavigationManager.BaseUri}join/{GameCode}";
+
+        QRCodeGenerator generator = new();
+        QRCodeData qrCodeData = generator.CreateQrCode(joinUrl, QRCodeGenerator.ECCLevel.Q);
+        Base64QRCode qrCode = new(qrCodeData);
+
+        string qrCodeImageAsBase64 = qrCode.GetGraphic(20);
+        Base64QRCode.ImageType imgType = Base64QRCode.ImageType.Jpeg;
+        qrCodeSrc = $"data:image/{imgType.ToString().ToLower()};base64,{qrCodeImageAsBase64}";
+    }
+
+    private async Task OnStartGameClickedAsync()
+    {
+        if (StartGame is not null)
+            StartGame();
+    }
+}

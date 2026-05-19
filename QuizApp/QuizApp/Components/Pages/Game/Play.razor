@@ -1,27 +1,156 @@
-﻿@page "/game/play/{gameCode:int}"
+﻿@page "/play/{gameCode:int}"
 @using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
 @using QuizApp.Services
+@using QuizApp.Services.Game
+@using QuizApp.Client.Services
 @layout HeaderlessLayout
 @inject ProtectedLocalStorage ProtectedLocalStorage
+@inject ColorService ColorService   
 @inject GameJoinInfoSaver GameJoinInfoSaver
+@inject GameService GameService
 @inject NavigationManager NavigationManager
+@rendermode @(new InteractiveServerRenderMode(false))
+@implements IDisposable
 
 <PageTitle>play a quiz</PageTitle>
+@if (game is null)
+{
+    NavigationManager.NotFound();
+}
+else if (gameJoinInfo is null)
+{
+    <h1>Game join info is null</h1>
+}
+else if (game.CurrentGameState == GameState.WaitingForPlayers)
+{
+    
+    <h1 class="title">You are in</h1>
+    <p class="text-center text-text-muted">You can see your name on the big screen.</p>
+}
+else if (game.CurrentGameState == GameState.PlayingQuestion)
+{
+    ArgumentNullException.ThrowIfNull(game.CurrentQuestion);
+    if (game.Answered(gameJoinInfo.Token))
+    {
+        <h1 class="title">Answer submitted</h1>
+        <p class="text-center text-text-muted">Waiting for other players to submit.</p>
+    }
+    else 
+    {
+        <div class="grid grid-rows-[auto_1fr] h-full p-5">
+            <div class="mx-5">
+                <h1 class="title">@game.CurrentQuestion.Prompt</h1>
+                <Timer game="game" />
+            </div>
+            <div class="grid md:grid-cols-2 md:grid-rows-2 grid-rows-4 flex-1 m-5 gap-4">
+                @for (int i = 0; i < game.CurrentQuestion.Answers.Length; i++)
+                {
+                    int index = i;
+                    <button
+                    class="@ColorService.GetColorFromIndex(i, false) p-5 rounded-2xl flex flex-col shadow-[0_8px] hover:shadow-[0_6px] hover:translate-y-0.5 active:shadow-[0_0px] active:translate-y-2 transition text-xl pt-15 @ColorService.GetColorFromIndex(i, true)"
+                    @onclick="() => SubmitAnswer(index)">@game.CurrentQuestion.Answers[i].Text</button>
+                }
+            </div>
+        </div>
+    }
+}
+else if (game.CurrentGameState == GameState.PlayingPause)
+{
+    ArgumentNullException.ThrowIfNull(game.CurrentQuestion);
+    <h1 class="title">
+        @if (game.AnsweredCorrect(gameJoinInfo.Token)) { <text>Correct</text> }
+        else if (!game.Answered(gameJoinInfo.Token)) { <text>You did not answer in time</text> }
+        else { <text>Wrong</text> }
+    </h1>
+    <h3 class="text-center text-xl">+@gainedPoints points</h3>
 
-<h1 class="title">You are in</h1>
-<p>You can see your name on the big screen.</p>
+    <p class="text-text-muted text-center">
+        @(game.CurrentQuestionIndex == game.QuestionCount - 1 ? "The game is over. You ended " : "You are currently ") in @GetPlace() place with @points points.
+    </p>
+    @if (game.CurrentQuestionIndex == game.QuestionCount - 1)
+    {
+        <a href="/" class="button-secondary block mx-auto w-max mt-4">Home</a>
+    }
+}
 
 @code {
     [Parameter]
     public int GameCode { get; set; }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    private Game? game;
+    GameJoinInfo? gameJoinInfo;
+    private int gainedPoints;
+    private int points;
+    protected override async Task OnInitializedAsync()
     {
-        if (!firstRender) return;
-        GameJoinInfo? gameJoinInfo = await GameJoinInfoSaver.GetAsync(ProtectedLocalStorage);
+        game = GameService.GetGame(GameCode);
+        if (game is null)
+        {
+            NavigationManager.NavigateTo("/");
+            return;
+        }
+
+        gameJoinInfo = await GameJoinInfoSaver.GetAsync(ProtectedLocalStorage);
+        if (gameJoinInfo is null || gameJoinInfo.Code != GameCode)
+        {
+            NavigationManager.NavigateTo("/join");
+            return;
+        }
+        if (!game!.VerifyToken(gameJoinInfo.Token))
+        {
+            NavigationManager.NavigateTo("/join");
+            return;
+        }
+            
+        game.QuestionStart += QuestionStart;
+        game.QuestionEnd += QuestionEnd;
+
+        if (game.CurrentGameState == GameState.PlayingPause)
+            UpdateScores();
+    }
+
+    private async void QuestionStart(object source, QuestionStartEventArgs e)
+    {
+        await InvokeAsync(StateHasChanged);
+    }
+    private async void QuestionEnd(object source, QuestionEndEventArgs e)
+    {
+        UpdateScores();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void UpdateScores()
+    {
+        int newPoints = game!.PlayerRankings!.First(player => player.Name == gameJoinInfo!.Name).Points;
+        gainedPoints = newPoints - points;
+        points = newPoints;
+    }
+
+    public void Dispose()
+    {   
+        if (game is null)
+            return;
+        game.QuestionStart -= QuestionStart;
+        game.QuestionEnd -= QuestionEnd;
+    }
+
+    private void SubmitAnswer(int index)
+    {
+        game!.SubmitAnswer(gameJoinInfo!.Token, game.CurrentQuestionIndex, index);
+    }
+    private string GetPlace()
+    {
         if (gameJoinInfo is null)
         {
-            NavigationManager.NavigateTo("/game/join");
+            return "?";
         }
+        int place = game!.PlayerRankings.IndexOf(game.PlayerRankings!.First(player => player.Name == gameJoinInfo!.Name)) + 1;
+        return place switch
+        {
+            1 => "1st",
+            2 => "2nd",
+            3 => "3rd",
+            _ => $"{place}th",
+        };
     }
 }
