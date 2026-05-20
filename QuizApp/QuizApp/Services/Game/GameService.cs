@@ -30,8 +30,13 @@ public class GameService
         {
             code = Random.Shared.Next(1, 1_000_000);
         } while (games.ContainsKey(code));
-        Game game = new(userId, quiz);
+        Game game = new(userId, quiz, () => DestroyGame(code));
         games.Add(code, game);
         return code;
+    }
+
+    private void DestroyGame(int code)
+    {
+        games.Remove(code);
     }
 }

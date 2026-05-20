@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Security.Claims;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using QuizApp.Client.Dtos;
 using QuizApp.Components.Pages.Game;
 using QuizApp.Dtos;
@@ -19,7 +20,7 @@ public class QuestionStartEventArgs : EventArgs;
 public delegate void QuestionEndEventHandler(object source, QuestionEndEventArgs e);
 public class QuestionEndEventArgs : EventArgs;
 
-public class Game
+public class Game : IDisposable
 {
     private readonly Dictionary<string, Player> players = [];
     private readonly string _hostId;
@@ -32,25 +33,43 @@ public class Game
     public event PlayerListChangedEventHandler? PlayerListChanged;
     public event QuestionStartEventHandler? QuestionStart;
     public event QuestionEndEventHandler? QuestionEnd;
-    private readonly System.Timers.Timer questionTimer = new()
-    {
-        AutoReset = false
+    private readonly System.Timers.Timer questionTimer = new() { AutoReset = false };
+
+    // remove the game from the games dictionary if there is no action for a long time
+    const int timeToDestroy = 10 * 60 * 1000;
+    private readonly System.Timers.Timer destroyTimer = new(timeToDestroy) 
+    { 
+        AutoReset = false,
+        Enabled = true
     };
     public readonly Stopwatch questionStopwatch = new();
 
-    public Game(string hostId, QuizWithEverythingDto quiz)
+    public Game(string hostId, QuizWithEverythingDto quiz, Action DestroyGame)
     {
         _hostId = hostId;
         _quiz = quiz;
         QuestionCount = quiz.QuestionCount;
 
         questionTimer.Elapsed += (_, _) => EndQuestion();
+        destroyTimer.Elapsed +=(_, _) =>
+        {
+            Dispose();
+            DestroyGame();
+        };
+    }
+
+    private void ResetDestroyTimer()
+    {
+        destroyTimer.Stop();
+        destroyTimer.Start();
     }
 
     public string? Join(string username)
     {
         if (players.Values.FirstOrDefault(p => p.Name == username) is not null)
             return null;
+
+        ResetDestroyTimer();
 
         string token = Guid.CreateVersion7().ToString();
         players.Add(token, new Player(username));
@@ -117,6 +136,8 @@ public class Game
 
     private void NextQuestion()
     {
+        ResetDestroyTimer();
+
         CurrentGameState = GameState.PlayingQuestion;
         CurrentQuestionIndex++;
         CurrentQuestion = _quiz.Questions[CurrentQuestionIndex];
@@ -132,6 +153,9 @@ public class Game
     {
         if (CurrentGameState != GameState.PlayingQuestion)
             return;
+
+        ResetDestroyTimer();
+
         CurrentGameState = GameState.PlayingPause;
         questionTimer.Stop();
         questionStopwatch.Stop();
@@ -161,6 +185,8 @@ public class Game
         if (CurrentGameState != GameState.PlayingQuestion)
             return false;
 
+        ResetDestroyTimer();
+
         player.lastQuestionAnswered = questionIndex;
         player.lastAnswer = answerIndex;
         player.answerTime = (int)questionStopwatch.ElapsedMilliseconds;
@@ -175,6 +201,11 @@ public class Game
             EndQuestion();
     }
 
+    public void Dispose()
+    {
+        questionTimer.Dispose();
+        destroyTimer.Dispose();
+    }
 }
 
 public enum GameState
