@@ -58,7 +58,7 @@ else
                     <ul class="list-disc">
                         @foreach (AnswerDto answer in question.Answers)
                         {
-                            <li class="ml-10 text-sm">@answer.Text @(answer.Correct ? "✓" : "")</li>
+                                <li class="ml-10 text-sm">@answer.Text @(answer.Correct ? "✓" : "✕")</li>
                         }
                     </ul>
                 </li>

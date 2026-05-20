@@ -1,5 +1,7 @@
 @using System.Security.Claims
+@using QuizApp.Client.Dtos
 @using QuizApp.Client.Services
+@using QuizApp.Components.Account.Pages.Manage
 @using QuizApp.Services.Game
 @inject ColorService ColorService
 @implements IDisposable
@@ -23,6 +25,31 @@
             }
         </div>
     </div>
+}
+else if (!onLeaderboard)
+{
+    <h1 class="title">Answers</h1>
+    <div class="grid grid-cols-4 h-100 w-150 mx-auto mt-5 gap-4">
+        @for (int i = 0; i < Game.CurrentQuestion!.Answers.Length; i++)
+        {
+            int answerCount = Game.PlayerRankings!.Count(player => 
+                player.lastQuestionAnswered == Game.CurrentQuestionIndex && player.lastAnswer == i);
+
+            float answerPercentage = (float)answerCount / Game.PlayerRankings!.Length * 100;
+            string color = ColorService.GetColorFromIndex(i, false);
+            bool correct = Game.CurrentQuestion!.Answers[i].Correct;
+
+            <div class="h-full grid grid-rows-[1fr_auto] gap-2">
+                <div class="@color rounded-lg mt-auto text-center relative text-2xl" style="height: @answerPercentage%;">
+                    <span class="absolute bottom-1">
+                        @answerCount    
+                    </span>
+                </div>
+                <div class="@color rounded-lg text-center text-2xl">@(correct ? "✓" : "✕")</div>
+            </div>
+        }
+    </div>
+    <button class="block mx-auto button-primary mt-4" @onclick="GoToLeaderboard">Go to leaderboard</button>
 }
 else
 {
@@ -50,6 +77,8 @@ else
     [Parameter]
     public ClaimsPrincipal User { get; set; } = null!;
 
+    private bool onLeaderboard;
+
     protected override void OnInitialized()
     {
         Game.QuestionStart += QuestionStart;
@@ -62,7 +91,13 @@ else
     }
     private async void QuestionEnd(object source, QuestionEndEventArgs e)
     {
+        onLeaderboard = false;
         await InvokeAsync(StateHasChanged);
+    }
+
+    private void GoToLeaderboard()
+    {
+        onLeaderboard = true;
     }
 
     private void EndQuestion()
