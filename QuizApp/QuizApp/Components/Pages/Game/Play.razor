@@ -38,16 +38,16 @@ else if (game.CurrentGameState == GameState.PlayingQuestion)
     else 
     {
         <div class="grid grid-rows-[auto_1fr] h-full p-5">
-            <div class="mx-5">
+            <div class="md:mx-5">
                 <h1 class="title">@game.CurrentQuestion.Prompt</h1>
                 <Timer game="game" />
             </div>
-            <div class="grid md:grid-cols-2 md:grid-rows-2 grid-rows-4 flex-1 m-5 gap-4">
+            <div class="grid md:grid-cols-2 md:grid-rows-2 grid-rows-4 flex-1 md:mx-5 my-5 gap-4">
                 @for (int i = 0; i < game.CurrentQuestion.Answers.Length; i++)
                 {
                     int index = i;
                     <button
-                    class="@ColorService.GetColorFromIndex(i, false) p-5 rounded-2xl flex flex-col shadow-[0_8px] hover:shadow-[0_6px] hover:translate-y-0.5 active:shadow-[0_0px] active:translate-y-2 transition text-xl pt-15 @ColorService.GetColorFromIndex(i, true)"
+                    class="@ColorService.GetColorFromIndex(i, false) p-5 rounded-2xl flex flex-col shadow-[0_8px] hover:shadow-[0_6px] hover:translate-y-0.5 active:shadow-[0_0px] active:translate-y-2 transition text-xl md:pt-15 pt-3 @ColorService.GetColorFromIndex(i, true)"
                     @onclick="() => SubmitAnswer(index)">@game.CurrentQuestion.Answers[i].Text</button>
                 }
             </div>
